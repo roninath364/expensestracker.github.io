@@ -210,14 +210,84 @@
                     </div>
                 </div>
 
+                <!-- Cash Flow Plan Chart & Summary Card -->
+                <div id="cashflow-plan-card" class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-3.5">
+                        <div>
+                            <h3 class="text-base font-black text-slate-900 tracking-tight leading-none">Cash Flow Plan</h3>
+                            <p class="text-[11px] text-slate-400 font-bold mt-1">Upcoming EMI waves &amp; portfolio split</p>
+                        </div>
+                        <span class="text-[10px] font-black tracking-wider px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">EMI Forecast</span>
+                    </div>
+
+                    <!-- Upcoming EMI Sums (no "1st/2nd upcoming" label) -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span id="cf-first-date" class="text-[11px] font-black text-indigo-600 truncate">—</span>
+                            </div>
+                            <p id="cf-first-sum" class="text-lg font-black text-slate-900 tracking-tight leading-tight">₹0</p>
+                            <p id="cf-first-loans" class="text-[10px] font-bold text-slate-500 truncate mt-0.5">No upcoming EMI</p>
+                        </div>
+
+                        <div class="bg-purple-50/70 border border-purple-100 rounded-2xl p-3">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span id="cf-second-date" class="text-[11px] font-black text-purple-600 truncate">—</span>
+                            </div>
+                            <p id="cf-second-sum" class="text-lg font-black text-slate-900 tracking-tight leading-tight">₹0</p>
+                            <p id="cf-second-loans" class="text-[10px] font-bold text-slate-500 truncate mt-0.5">No upcoming EMI</p>
+                        </div>
+                    </div>
+
+                    <!-- Six Payable Batches (EMI) Chart -->
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <p class="text-[11px] font-black text-slate-800 tracking-tight">Six Payable Batches (EMI)</p>
+                            <span id="cf-batches-subtitle" class="text-[10px] font-bold text-slate-400">Upcoming batch sums</span>
+                        </div>
+                        <div id="batches-chart-wrapper" class="relative h-36 w-full bg-slate-50/70 rounded-2xl p-2.5 border border-slate-100">
+                            <canvas id="batches-chart"></canvas>
+                            <div id="batches-chart-empty" class="hidden absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-400">
+                                No pending EMI batches to chart
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flexible Loan + Total EMI Loan Summary -->
+                    <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+                        <div class="grid grid-cols-3 gap-2 items-center text-center">
+                            <div class="text-left">
+                                <p class="text-[10px] text-slate-400 font-bold tracking-wider mb-0.5">EMI Loans</p>
+                                <p id="cf-total-emi-remaining" class="text-sm font-black text-indigo-600 tracking-tight">₹0</p>
+                            </div>
+                            <div class="border-x border-slate-200/80 px-2">
+                                <p class="text-[10px] text-slate-400 font-bold tracking-wider mb-0.5">Flexible Loans</p>
+                                <p id="cf-total-flex-remaining" class="text-sm font-black text-purple-600 tracking-tight">₹0</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] text-slate-400 font-bold tracking-wider mb-0.5">Combined Sum</p>
+                                <p id="cf-combined-remaining" class="text-sm font-black text-slate-900 tracking-tight">₹0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Loans List Container -->
                 <div>
-                    <div class="flex justify-between items-center mb-4 mt-2">
+                    <div class="flex justify-between items-center mb-3 mt-2">
                         <h3 class="text-lg font-bold text-slate-800">Active Profiles</h3>
                         <button id="inline-add-loan-btn" class="p-1.5 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-full transition-colors focus:outline-none">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                         </button>
                     </div>
+
+                    <!-- 3 Tabs: All, EMI, Flexible -->
+                    <div id="loan-filter-tabs" class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200/60 mb-4">
+                        <button type="button" data-filter="all" class="loan-filter-tab py-2 rounded-xl text-xs font-black tracking-wider bg-white text-indigo-600 shadow-sm transition-all focus:outline-none">All</button>
+                        <button type="button" data-filter="standard" class="loan-filter-tab py-2 rounded-xl text-xs font-black tracking-wider text-slate-400 hover:text-slate-700 transition-all focus:outline-none">EMI</button>
+                        <button type="button" data-filter="flexible" class="loan-filter-tab py-2 rounded-xl text-xs font-black tracking-wider text-slate-400 hover:text-slate-700 transition-all focus:outline-none">Flexible</button>
+                    </div>
+
                     <div id="loans-container" class="space-y-4 pb-4">
                         <!-- Loan Cards Injected Here -->
                     </div>
@@ -434,8 +504,10 @@
     let loans = [];
     let loansUnsubscribe = null;
     let activeDetailLoanId = null;
+    let activeLoanFilter = 'all'; // 'all' | 'standard' | 'flexible'
     let latestGlobalProgress = 0;
     let hasAnimatedMainProgress = false;
+    let batchesChartInstance = null;
 
     // DOM Elements
     const views = { splash: document.getElementById('splash-view'), auth: document.getElementById('auth-view'), app: document.getElementById('app-view') };
@@ -467,6 +539,18 @@
         const front = Math.ceil(keep / 2);
         const back = Math.floor(keep / 2);
         return `${clean.slice(0, front)}xxx${clean.slice(-back)}`;
+    };
+
+    const formatRelativeDaysLabel = (dateObj) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const target = new Date(dateObj);
+        target.setHours(0, 0, 0, 0);
+        const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+        if (diffDays === 0) return 'today';
+        if (diffDays > 0) return `in ${diffDays} ${diffDays === 1 ? 'day' : 'days'}`;
+        const absDays = Math.abs(diffDays);
+        return `${absDays} ${absDays === 1 ? 'day' : 'days'} overdue`;
     };
 
     // Formatting & Animation Helpers
@@ -644,6 +728,216 @@
             overdue: overdue,
             progress_percent: progressPercent
         };
+    }
+
+    // --- Cash Flow Plan Analytics & Chart Renderer ---
+    function renderCashFlowPlan(normalizedLoans) {
+        let totalEmiRemaining = 0;
+        let totalFlexRemaining = 0;
+
+        // Group each standard loan's most upcoming (next) EMI by its calendar date
+        const nextWaveMap = new Map();
+
+        // Batch index k (0 = 1st most upcoming EMI per loan, 1 = 2nd most upcoming EMI per loan, ...)
+        const batchBuckets = [];
+
+        normalizedLoans.forEach(loan => {
+            if (loan.type === 'flexible') {
+                totalFlexRemaining += loan.current_payable;
+            } else {
+                totalEmiRemaining += loan.current_payable;
+
+                if (!loan.is_settled && loan.next_inst_date && loan.next_inst_amount > 0) {
+                    const d = new Date(loan.next_inst_date);
+                    d.setHours(0, 0, 0, 0);
+                    const dateKey = formatDate(d);
+
+                    if (!nextWaveMap.has(dateKey)) {
+                        nextWaveMap.set(dateKey, {
+                            dateObj: d,
+                            dateKey,
+                            totalAmount: 0,
+                            loanNames: []
+                        });
+                    }
+                    const entry = nextWaveMap.get(dateKey);
+                    entry.totalAmount += loan.next_inst_amount;
+                    entry.loanNames.push(formatLoanName(loan.name, 10));
+                }
+
+                if (Array.isArray(loan.schedule)) {
+                    const pendingSorted = loan.schedule
+                        .filter(inst => inst.status !== 'paid' && (Number(inst.amount) || 0) > 0)
+                        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                    pendingSorted.slice(0, 6).forEach((inst, batchIdx) => {
+                        if (!batchBuckets[batchIdx]) {
+                            batchBuckets[batchIdx] = {
+                                batchIndex: batchIdx,
+                                label: `B${batchIdx + 1}`,
+                                ordinalLabel: batchIdx === 0 ? '1st Upcoming Batch' : (batchIdx === 1 ? '2nd Upcoming Batch' : `Batch ${batchIdx + 1}`),
+                                totalAmount: 0,
+                                startDateObj: null
+                            };
+                        }
+                        const amt = Number(inst.amount) || 0;
+                        const instDate = new Date(inst.date);
+                        batchBuckets[batchIdx].totalAmount += amt;
+                        if (!batchBuckets[batchIdx].startDateObj || instDate < batchBuckets[batchIdx].startDateObj) {
+                            batchBuckets[batchIdx].startDateObj = instDate;
+                        }
+                    });
+                }
+            }
+        });
+
+        const sortedWaves = Array.from(nextWaveMap.values()).sort((a, b) => a.dateObj - b.dateObj);
+        const sixUpcomingBatches = batchBuckets.filter(Boolean).slice(0, 6);
+
+        const firstWave = sortedWaves[0] || null;
+        const secondWave = sortedWaves[1] || null;
+
+        // 1st Most Upcoming EMI UI (show only "in x days")
+        const firstDateEl = document.getElementById('cf-first-date');
+        const firstSumEl = document.getElementById('cf-first-sum');
+        const firstLoansEl = document.getElementById('cf-first-loans');
+        if (firstWave) {
+            firstDateEl.textContent = formatRelativeDaysLabel(firstWave.dateObj);
+            firstSumEl.textContent = `₹${Math.round(firstWave.totalAmount).toLocaleString('en-IN')}`;
+            firstLoansEl.textContent = firstWave.loanNames.join(', ');
+            firstLoansEl.title = firstWave.loanNames.join(', ');
+        } else {
+            firstDateEl.textContent = '—';
+            firstSumEl.textContent = '₹0';
+            firstLoansEl.textContent = 'No upcoming EMI';
+        }
+
+        // 2nd Most Upcoming EMI UI (show only "in x days")
+        const secondDateEl = document.getElementById('cf-second-date');
+        const secondSumEl = document.getElementById('cf-second-sum');
+        const secondLoansEl = document.getElementById('cf-second-loans');
+        if (secondWave) {
+            secondDateEl.textContent = formatRelativeDaysLabel(secondWave.dateObj);
+            secondSumEl.textContent = `₹${Math.round(secondWave.totalAmount).toLocaleString('en-IN')}`;
+            secondLoansEl.textContent = secondWave.loanNames.join(', ');
+            secondLoansEl.title = secondWave.loanNames.join(', ');
+        } else {
+            secondDateEl.textContent = '—';
+            secondSumEl.textContent = '₹0';
+            secondLoansEl.textContent = 'No upcoming EMI';
+        }
+
+        // Summary of EMI Loans + Flexible Loans
+        const combinedRemaining = totalEmiRemaining + totalFlexRemaining;
+        document.getElementById('cf-total-emi-remaining').textContent = `₹${Math.round(totalEmiRemaining).toLocaleString('en-IN')}`;
+        document.getElementById('cf-total-flex-remaining').textContent = `₹${Math.round(totalFlexRemaining).toLocaleString('en-IN')}`;
+        document.getElementById('cf-combined-remaining').textContent = `₹${Math.round(combinedRemaining).toLocaleString('en-IN')}`;
+
+        // Render Six Payable Batches (EMI) Chart (Total amount & payment start date only)
+        const batchesCanvas = document.getElementById('batches-chart');
+        const batchesEmptyState = document.getElementById('batches-chart-empty');
+        const batchesSubtitle = document.getElementById('cf-batches-subtitle');
+        if (batchesCanvas && typeof Chart !== 'undefined') {
+            if (batchesSubtitle) {
+                batchesSubtitle.textContent = sixUpcomingBatches.length > 0
+                    ? `${sixUpcomingBatches.length} upcoming batch${sixUpcomingBatches.length > 1 ? 'es' : ''}`
+                    : 'No batches';
+            }
+
+            if (sixUpcomingBatches.length === 0) {
+                batchesCanvas.classList.add('hidden');
+                batchesEmptyState?.classList.remove('hidden');
+                if (batchesChartInstance) {
+                    batchesChartInstance.destroy();
+                    batchesChartInstance = null;
+                }
+            } else {
+                batchesCanvas.classList.remove('hidden');
+                batchesEmptyState?.classList.add('hidden');
+
+                const batchLabels = sixUpcomingBatches.map(b => b.label);
+                const batchValues = sixUpcomingBatches.map(b => Math.round(b.totalAmount));
+                const palette = ['#4f46e5', '#9333ea', '#7c3aed', '#8b5cf6', '#0ea5e9', '#14b8a6'];
+                const batchColors = sixUpcomingBatches.map((_, idx) => palette[idx % palette.length]);
+
+                if (batchesChartInstance) {
+                    batchesChartInstance.destroy();
+                }
+
+                batchesChartInstance = new Chart(batchesCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: batchLabels,
+                        datasets: [{
+                            label: 'Total Amount',
+                            data: batchValues,
+                            backgroundColor: batchColors,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                            barPercentage: 0.58,
+                            categoryPercentage: 0.78
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        events: ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove'],
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                enabled: true,
+                                backgroundColor: '#1e293b',
+                                titleFont: { size: 11, weight: 'bold' },
+                                bodyFont: { size: 11, weight: 'bold' },
+                                padding: 10,
+                                cornerRadius: 10,
+                                displayColors: false,
+                                callbacks: {
+                                    title: (items) => {
+                                        const idx = items[0].dataIndex;
+                                        return sixUpcomingBatches[idx].ordinalLabel;
+                                    },
+                                    label: (ctx) => {
+                                        const batch = sixUpcomingBatches[ctx.dataIndex];
+                                        const startStr = batch.startDateObj
+                                            ? batch.startDateObj.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                                            : '—';
+                                        return [
+                                            `Total: ₹${ctx.parsed.y.toLocaleString('en-IN')}`,
+                                            `Start Date: ${startStr}`
+                                        ];
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                border: { display: false },
+                                ticks: {
+                                    color: '#64748b',
+                                    font: { size: 10, weight: '700' }
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: {
+                                    color: 'rgba(226, 232, 240, 0.7)',
+                                    drawTicks: false
+                                },
+                                ticks: {
+                                    maxTicksLimit: 4,
+                                    color: '#94a3b8',
+                                    font: { size: 9, weight: '700' },
+                                    callback: (val) => val >= 1000 ? `₹${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k` : `₹${val}`
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
     }
 
     const activeAnimations = new Map();
@@ -1011,6 +1305,27 @@
     });
 
 
+    // --- 3-Tab Loan Filter Logic (All / EMI / Flexible) ---
+    function setLoanFilterTab(filterValue) {
+        activeLoanFilter = filterValue;
+        document.querySelectorAll('.loan-filter-tab').forEach(tab => {
+            const isSelected = tab.dataset.filter === filterValue;
+            if (isSelected) {
+                tab.classList.add('bg-white', 'text-indigo-600', 'shadow-sm');
+                tab.classList.remove('text-slate-400', 'hover:text-slate-700');
+            } else {
+                tab.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
+                tab.classList.add('text-slate-400', 'hover:text-slate-700');
+            }
+        });
+        renderLoansList();
+    }
+
+    document.querySelectorAll('.loan-filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => setLoanFilterTab(tab.dataset.filter));
+    });
+
+
     // --- UI Utilities ---
     function getDaysLeftUI(daysLeft, isSettled, isFlexible) {
         if (isFlexible) {
@@ -1214,16 +1529,20 @@
 
 
     // --- UI Renderers ---
-    function renderHomeDashboard(summaryData, animate = false) {
-        const globalTaken = summaryData?.total_taken || 0;
-        const globalPayable = summaryData?.total_payable || 0;
-        const globalPaid = summaryData?.total_paid || 0;
-        const globalDueThisMonth = summaryData?.due_in_30_days || 0;
-        const globalOverdue = summaryData?.overdue || 0;
-        const globalProgressPercent = summaryData?.progress_percent || 0;
-        latestGlobalProgress = globalProgressPercent;
+    function renderLoansList() {
+        const filteredLoans = loans.filter(loan => {
+            if (activeLoanFilter === 'standard') return loan.type !== 'flexible';
+            if (activeLoanFilter === 'flexible') return loan.type === 'flexible';
+            return true;
+        });
 
-        loansContainer.innerHTML = loans.map(loan => {
+        const emptyMessage = activeLoanFilter === 'standard'
+            ? "No EMI profiles found."
+            : (activeLoanFilter === 'flexible'
+                ? "No flexible profiles found."
+                : "Your portfolio is empty. Add a profile to start tracking.");
+
+        loansContainer.innerHTML = filteredLoans.map(loan => {
             const isFlexible = loan.type === 'flexible';
             const daysLeftInfo = getDaysLeftUI(loan.days_until_due, loan.is_settled, isFlexible);
             const nextDateStr = loan.next_inst_date ? new Date(loan.next_inst_date).toLocaleDateString('en-IN', {month:'short', day:'numeric', year:'numeric'}) : '';
@@ -1269,7 +1588,25 @@
                     </div>` : `<div class="pt-2 flex items-center gap-2 border-t border-slate-50 pt-3"><div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div><p class="text-xs font-black text-emerald-600 tracking-wider">Profile Fully Settled</p></div>`}
                 </div>
             </div>`;
-        }).join('') || `<div class="text-center py-12 px-6 bg-white rounded-3xl border border-dashed border-slate-200"><p class="text-slate-400 text-sm font-bold">Your portfolio is empty. Add a profile to start tracking.</p></div>`;
+        }).join('') || `<div class="text-center py-12 px-6 bg-white rounded-3xl border border-dashed border-slate-200"><p class="text-slate-400 text-sm font-bold">${emptyMessage}</p></div>`;
+
+        document.querySelectorAll('.loan-card').forEach(card => card.addEventListener('click', (e) => openLoanDetail(e.currentTarget.dataset.id)));
+    }
+
+    function renderHomeDashboard(summaryData, animate = false) {
+        const globalTaken = summaryData?.total_taken || 0;
+        const globalPayable = summaryData?.total_payable || 0;
+        const globalPaid = summaryData?.total_paid || 0;
+        const globalDueThisMonth = summaryData?.due_in_30_days || 0;
+        const globalOverdue = summaryData?.overdue || 0;
+        const globalProgressPercent = summaryData?.progress_percent || 0;
+        latestGlobalProgress = globalProgressPercent;
+
+        // Render Cash Flow Plan Chart & EMI + Flexible Summary
+        renderCashFlowPlan(loans);
+
+        // Render filtered loan list
+        renderLoansList();
         
         // Global Progress Bar (entry animation fires on initial reveal; smooth transition afterwards)
         if (hasAnimatedMainProgress) {
@@ -1287,8 +1624,6 @@
         
         document.getElementById('global-due-month').textContent = `₹${Math.round(globalDueThisMonth).toLocaleString('en-IN')}`;
         document.getElementById('global-overdue-text').textContent = globalOverdue > 0 ? `(Includes ₹${Math.round(globalOverdue).toLocaleString('en-IN')} overdue)` : '';
-
-        document.querySelectorAll('.loan-card').forEach(card => card.addEventListener('click', (e) => openLoanDetail(e.currentTarget.dataset.id)));
     }
 
     function openLoanDetail(loanId) {
