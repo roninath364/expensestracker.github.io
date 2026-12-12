@@ -62,6 +62,16 @@
     .shimmer-indigo { background-image: linear-gradient(90deg, #6366f1 0%, #c7d2fe 50%, #6366f1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .shimmer-red { background-image: linear-gradient(90deg, #ef4444 0%, #fecaca 50%, #ef4444 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
+    /* Hide number spinners on captcha input */
+    #delete-captcha-input::-webkit-outer-spin-button,
+    #delete-captcha-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    #delete-captcha-input {
+      -moz-appearance: textfield;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
@@ -288,7 +298,13 @@
                 </button>
                 <div class="min-w-0 flex-1">
                     <p class="text-[14px] text-slate-400 font-bold mb-0.5">Loan Details</p>
-                    <h2 id="detail-loan-name" class="text-xl font-black text-slate-900 truncate tracking-tight leading-none">Loading...</h2>
+                    <div id="detail-name-display-wrap" class="flex items-center gap-1.5 group cursor-pointer" title="Tap to edit loan name">
+                        <h2 id="detail-loan-name" class="text-xl font-black text-slate-900 truncate tracking-tight leading-none">Loading...</h2>
+                        <button type="button" id="edit-loan-name-btn" class="p-1 text-slate-400 hover:text-indigo-600 rounded-md transition-colors shrink-0 focus:outline-none">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                        </button>
+                    </div>
+                    <input type="text" id="detail-loan-name-input" class="hidden w-full text-lg font-black text-slate-900 bg-white border border-indigo-400 rounded-lg px-2.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-100 tracking-tight leading-none" maxlength="60">
                 </div>
             </header>
 
@@ -387,15 +403,15 @@
                 </div>
 
                 <div class="mt-8 pt-6 border-t border-slate-100">
-                    <!-- Swipe to Delete Profile -->
+                    <!-- Captcha Input inside Delete Swipe Track (Replaces "Swipe to Delete Profile" text) -->
                     <div id="delete-loan-swipe" class="w-full relative h-[52px] bg-rose-50 rounded-xl flex items-center overflow-hidden select-none border border-rose-100 touch-none mt-2">
-                        <div class="absolute inset-0 flex items-center justify-center font-bold tracking-wide pointer-events-none z-0">
-                            <span class="swipe-text shimmer-text shimmer-red transition-opacity duration-300">Swipe to Delete Profile</span>
+                        <div class="swipe-text absolute inset-0 pl-14 pr-3 flex items-center justify-center z-20 transition-opacity duration-300">
+                            <input type="number" id="delete-captcha-input" inputmode="decimal" autocomplete="off" placeholder="Enter Principal Taken to unlock" class="w-full h-full bg-transparent text-center text-sm font-black text-rose-600 placeholder-rose-400/90 focus:outline-none">
                         </div>
                         <div class="swipe-track absolute left-0 top-0 bottom-0 bg-gradient-to-r from-transparent to-rose-600 rounded-xl z-10 pointer-events-none flex items-center justify-center overflow-hidden" style="width: 3.25rem;">
                             <svg class="swipe-spinner w-5 h-5 animate-spin opacity-0 transition-opacity text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                         </div>
-                        <div class="swipe-thumb absolute left-1 w-11 h-[44px] bg-white rounded-lg shadow-md cursor-grab active:cursor-grabbing flex items-center justify-center z-20 text-rose-600 hover:scale-[1.02] transition-transform">
+                        <div class="swipe-thumb absolute left-1 w-11 h-[44px] bg-white rounded-lg shadow-md cursor-grab active:cursor-grabbing flex items-center justify-center z-30 text-rose-600 opacity-40 pointer-events-none transition-all">
                             <svg class="w-5 h-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                         </div>
                     </div>
@@ -433,6 +449,11 @@
     const addLoanForm = document.getElementById('add-loan-form');
     const inlineAddLoanBtn = document.getElementById('inline-add-loan-btn');
     const loanDetailView = document.getElementById('loan-detail-view');
+
+    const detailNameDisplayWrap = document.getElementById('detail-name-display-wrap');
+    const detailLoanNameEl = document.getElementById('detail-loan-name');
+    const detailLoanNameInput = document.getElementById('detail-loan-name-input');
+    const deleteCaptchaInput = document.getElementById('delete-captcha-input');
 
     const flexPaySection = document.getElementById('flexible-payment-section');
     const flexPayForm = document.getElementById('flex-pay-form');
@@ -806,7 +827,7 @@
 
 
     // --- Swipe Interaction Hook ---
-    function initSwipeButton(containerId, onConfirmAsync) {
+    function initSwipeButton(containerId, onConfirmAsync, canSwipeFn = () => true) {
         const container = document.getElementById(containerId);
         if (!container) return;
         const thumb = container.querySelector('.swipe-thumb');
@@ -829,7 +850,7 @@
         };
 
         const onDragStart = (e) => {
-            if (isConfirmed) return;
+            if (isConfirmed || !canSwipeFn()) return;
             isDragging = true;
             startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
             thumb.style.transition = 'none';
@@ -855,7 +876,7 @@
             thumb.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
             track.style.transition = 'width 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
             
-            if (currentX >= maxDrag * 0.95) {
+            if (currentX >= maxDrag * 0.95 && canSwipeFn()) {
                 isConfirmed = true;
                 thumb.style.transform = `translateX(${maxDrag}px)`;
                 track.style.width = '100%';
@@ -886,6 +907,99 @@
         
         return { reset };
     }
+
+
+    // --- Captcha Validation Helper for Loan Deletion ---
+    function isDeleteCaptchaValid() {
+        if (!activeDetailLoanId || !deleteCaptchaInput) return false;
+        const loan = loans.find(l => l.id === activeDetailLoanId);
+        if (!loan) return false;
+        const entered = parseFloat(deleteCaptchaInput.value.trim());
+        if (isNaN(entered)) return false;
+        return Math.abs(entered - loan.principal) < 0.01 || Math.round(entered) === Math.round(loan.principal);
+    }
+
+    function updateDeleteSwipeLockState() {
+        const container = document.getElementById('delete-loan-swipe');
+        if (!container) return;
+        const thumb = container.querySelector('.swipe-thumb');
+        const valid = isDeleteCaptchaValid();
+
+        if (valid) {
+            thumb.classList.remove('opacity-40', 'pointer-events-none');
+            thumb.classList.add('hover:scale-[1.02]');
+            deleteCaptchaInput.classList.remove('text-rose-600');
+            deleteCaptchaInput.classList.add('text-emerald-600');
+        } else {
+            thumb.classList.add('opacity-40', 'pointer-events-none');
+            thumb.classList.remove('hover:scale-[1.02]');
+            deleteCaptchaInput.classList.add('text-rose-600');
+            deleteCaptchaInput.classList.remove('text-emerald-600');
+        }
+    }
+
+    deleteCaptchaInput?.addEventListener('input', updateDeleteSwipeLockState);
+
+
+    // --- Inline Loan Name Editing (Loan Name Only Editable) ---
+    function startEditingLoanName() {
+        if (!activeDetailLoanId) return;
+        if (!navigator.onLine) { showToast("Cannot edit name while offline", "error"); return; }
+        const loan = loans.find(l => l.id === activeDetailLoanId);
+        if (!loan) return;
+
+        detailNameDisplayWrap.classList.add('hidden');
+        detailLoanNameInput.value = loan.name;
+        detailLoanNameInput.classList.remove('hidden');
+        detailLoanNameInput.focus();
+        detailLoanNameInput.select();
+    }
+
+    async function commitLoanNameEdit() {
+        if (detailLoanNameInput.classList.contains('hidden')) return;
+
+        const newName = detailLoanNameInput.value.trim();
+        detailLoanNameInput.classList.add('hidden');
+        detailNameDisplayWrap.classList.remove('hidden');
+
+        if (!activeDetailLoanId) return;
+        const loan = loans.find(l => l.id === activeDetailLoanId);
+        if (!loan || !newName || newName === loan.name) return;
+
+        if (!navigator.onLine) {
+            showToast("Cannot update name while offline", "error");
+            return;
+        }
+
+        // Optimistic UI update
+        detailLoanNameEl.textContent = newName;
+        loan.name = newName;
+
+        const { error } = await supabase
+            .from('loans')
+            .update({ name: newName })
+            .eq('id', activeDetailLoanId);
+
+        if (error) {
+            showToast("Failed to update name.", "error");
+            await loadAppDashboard(false);
+        } else {
+            showToast("Loan name updated");
+            await loadAppDashboard(false);
+        }
+    }
+
+    detailNameDisplayWrap?.addEventListener('click', startEditingLoanName);
+    detailLoanNameInput?.addEventListener('blur', commitLoanNameEdit);
+    detailLoanNameInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            detailLoanNameInput.blur();
+        } else if (e.key === 'Escape') {
+            detailLoanNameInput.classList.add('hidden');
+            detailNameDisplayWrap.classList.remove('hidden');
+        }
+    });
 
 
     // --- UI Utilities ---
@@ -927,6 +1041,10 @@
 
     const closeLoanDetail = (fromPopState = false) => {
         if (loanDetailView.classList.contains('hidden')) return;
+        detailLoanNameInput.classList.add('hidden');
+        detailNameDisplayWrap.classList.remove('hidden');
+        if (deleteCaptchaInput) deleteCaptchaInput.value = '';
+        updateDeleteSwipeLockState();
         loanDetailView.classList.add('translate-x-full');
         setTimeout(() => loanDetailView.classList.add('hidden'), 300);
         activeDetailLoanId = null;
@@ -1031,9 +1149,10 @@
         }
     });
 
-    // Delete Loan via Swipe Action
+    // Delete Loan via Captcha + Swipe Action
     let deleteLoanSwipeObj = initSwipeButton('delete-loan-swipe', async () => {
         if (!activeDetailLoanId) throw new Error("No active loan");
+        if (!isDeleteCaptchaValid()) { showToast("Enter exact Principal Taken first", "error"); throw new Error("Invalid Captcha"); }
         if (!navigator.onLine) { showToast("Cannot delete loans while offline", "error"); throw new Error("Offline"); }
 
         const { error } = await supabase.from('loans').delete().eq('id', activeDetailLoanId);
@@ -1044,7 +1163,7 @@
         closeLoanDetail();
         await loadAppDashboard(false);
         deleteLoanSwipeObj.reset();
-    });
+    }, () => isDeleteCaptchaValid());
 
     // Flexible Payment via Swipe Action
     let flexPaySwipeObj = initSwipeButton('flex-pay-swipe', async () => {
@@ -1169,13 +1288,20 @@
         const loan = loans.find(l => l.id === loanId);
         if(!loan) return;
 
+        if (!isAlreadyOpen && deleteCaptchaInput) {
+            deleteCaptchaInput.value = '';
+        }
+        updateDeleteSwipeLockState();
+
         const isFlexible = loan.type === 'flexible';
         const scheduleToRender = isFlexible ? [...loan.schedule].reverse() : loan.schedule;
         
         // Default the flex pay date to today upon opening the detail view
         document.getElementById('flex-pay-date').value = formatDate(new Date());
 
-        document.getElementById('detail-loan-name').textContent = loan.name;
+        if (detailLoanNameInput.classList.contains('hidden')) {
+            detailLoanNameEl.textContent = loan.name;
+        }
         document.getElementById('detail-taken').textContent = `₹${Math.round(loan.principal).toLocaleString('en-IN')}`;
         document.getElementById('detail-payable').textContent = `₹${Math.round(loan.current_payable).toLocaleString('en-IN')}`;
         document.getElementById('detail-interest-amt').textContent = isFlexible ? 'N/A' : `₹${Math.round(loan.interest_amt).toLocaleString('en-IN')}`;
