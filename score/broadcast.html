@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Broadcast Control</title>
+  <style>
+    /* HISAPBOOK DESIGN SYSTEM (Pure CSS) */
+    :root {
+      --bg-body: #f1f5f9;       /* slate-100 */
+      --bg-card: #ffffff;
+      --text-main: #1e293b;     /* slate-800 */
+      --text-muted: #64748b;    /* slate-500 */
+      --text-light: #94a3b8;    /* slate-400 */
+      --accent: #4f46e5;        /* indigo-600 */
+      --accent-hover: #4338ca;  /* indigo-700 */
+      --accent-light: #e0e7ff;  /* indigo-50 */
+      --danger: #e11d48;        /* rose-600 */
+      --danger-hover: #be123c;  /* rose-700 */
+      --danger-light: #ffe4e6;  /* rose-50 */
+      --success: #10b981;       /* emerald-500 */
+      --success-hover: #059669; /* emerald-600 */
+      --warning: #f59e0b;       /* amber-500 */
+      --border: #e2e8f0;        /* slate-200 */
+      --border-focus: #4f46e5;
+    }
+    
+    /* BASE STYLES */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px; 
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* CARDS */
+    .config-card {
+      background: var(--bg-card);
+      padding: 24px;
+      border-radius: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      transition: box-shadow 0.3s ease;
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+    }
+    .card-header::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 20px;
+      border-radius: 999px;
+    }
+    
+    .card-status .card-header::before { background-color: var(--text-light); }
+    .card-scenes .card-header::before { background-color: var(--accent); }
+    .card-effects .card-header::before { background-color: var(--danger); }
+    .card-branding .card-header::before { background-color: var(--success); }
+    .card-custom .card-header::before { background-color: var(--warning); }
+
+    /* HEADER & STATUS BADGE */
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    #systemStatusText {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: capitalize;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-light);
+      padding: 6px 12px;
+      background: var(--bg-body);
+      border-radius: 999px;
+      transition: all 0.3s;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--text-light);
+      transition: background-color 0.3s;
+    }
+    .is-blinking .dot { animation: blink 1.2s infinite; }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* FLOATING LABEL INPUTS */
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+    .input-field {
+      width: 100%;
+      padding: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid #d1d5db; /* gray-300 */
+      border-radius: 16px;
+      box-sizing: border-box;
+      outline: none;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+    textarea.input-field {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .input-field:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+    .input-label {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-card);
+      padding: 0 4px;
+      color: #6b7280; /* gray-500 */
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      border-radius: 4px;
+    }
+    textarea.input-field + .input-label {
+      top: 24px;
+    }
+    .input-field:focus + .input-label,
+    .input-field:not(:placeholder-shown) + .input-label {
+      top: 0;
+      font-size: 12px;
+      color: var(--border-focus);
+      transform: translateY(-50%) scale(0.9);
+      font-weight: 700;
+    }
+
+    /* Specific fix for datetime-local floating label */
+    input[type="datetime-local"].input-field + .input-label {
+      top: 0;
+      font-size: 12px;
+      transform: translateY(-50%) scale(0.9);
+      font-weight: 700;
+      color: #6b7280;
+    }
+    input[type="datetime-local"].input-field:focus + .input-label {
+      color: var(--border-focus);
+    }
+
+    /* Responsive Input Groups */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .input-group > div { flex: 1; }
+
+    /* ANIMATED TOGGLE SWITCH */
+    .toggle-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-body);
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      transition: 0.3s;
+    }
+    .toggle-wrapper:hover {
+      background: var(--border);
+    }
+    .custom-toggle {
+      appearance: none;
+      width: 48px;
+      height: 28px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      outline: none;
+      transition: background-color 0.3s;
+      margin: 0;
+    }
+    .custom-toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .custom-toggle:checked { background: var(--accent); }
+    .custom-toggle:checked::after { transform: translateX(20px); }
+
+    /* BUTTONS */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-action {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+    }
+    .btn-action:hover { background: var(--accent-hover); }
+
+    .btn-success {
+      background: var(--text-main);
+      color: white;
+      box-shadow: 0 10px 15px -3px rgba(30, 41, 59, 0.3);
+    }
+    .btn-success:hover { background: #000000; }
+    
+    .btn-placeholder {
+      background: var(--bg-body);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0 16px;
+      height: 52px;
+      border-radius: 16px;
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* SCENE GRID */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .scene-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 16px;
+      padding: 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      text-align: left;
+    }
+    .scene-btn.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: #c7d2fe; /* indigo-200 */
+    }
+
+    /* EFFECTS ROW */
+    .effect-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .btn-fx {
+      flex: 1;
+      padding: 16px 0;
+      border-radius: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: white;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      transition: transform 0.2s, filter 0.2s;
+    }
+    .btn-fx:active { transform: scale(0.94); }
+    .btn-fx:hover { filter: brightness(1.1); }
+
+    /* Custom Labels (for small section titles) */
+    .section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-light);
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    /* DESKTOP RESPONSIVENESS */
+    @media (min-width: 768px) {
+      body { padding: 40px 0; }
+      .app-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        padding: 0;
+      }
+      .scene-grid { grid-template-columns: repeat(3, 1fr); }
+      .input-group { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container" id="main-app">
+    
+    <div class="column-left">
+      
+      <div class="config-card card-status">
+        <div class="header-content">
+          <span id="systemStatusText">Control Panel</span>
+          <div class="live-badge" id="topBadge">
+            <div class="dot" id="topBadgeDot"></div>
+            <span id="topBadgeText">CONNECTING</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="config-card card-scenes">
+        <div class="card-header">Scene Switcher</div>
+        <div class="scene-grid">
+          <button class="scene-btn active" id="btn-scene-live" onclick="setScene('live')">1. Live Score</button>
+          <button class="scene-btn" id="btn-scene-timer" onclick="setScene('timer')">2. Pre-Match</button>
+          <button class="scene-btn" id="btn-scene-decision" onclick="setScene('decision')">3. Umpire</button>
+          <button class="scene-btn" id="btn-scene-winner" onclick="setScene('winner')">4. Result</button>
+          <button class="scene-btn" id="btn-scene-custom" onclick="setScene('custom')" style="grid-column: 1 / -1;">5. Custom Image Graphic</button>
+        </div>
+      </div>
+
+      <div class="config-card card-effects" style="margin-bottom: 0;">
+        <div class="card-header">Match Actions</div>
+        
+        <label class="toggle-wrapper">
+          <span>Background Particles</span>
+          <input type="checkbox" id="particleToggle" class="custom-toggle">
+        </label>
+
+        <span class="section-label">Screen Effects</span>
+        <div class="effect-row">
+          <button class="btn-fx" style="background: var(--accent)" onclick="triggerEffect('FOUR')">Four</button>
+          <button class="btn-fx" style="background: #8b5cf6" onclick="triggerEffect('SIX')">Six</button>
+          <button class="btn-fx" style="background: var(--danger);" onclick="triggerEffect('OUT')">Out</button>
+        </div>
+
+        <span class="section-label">Match Resolution</span>
+        <button class="btn btn-success" onclick="declareResult()">Declare Winner / Result</button>
+      </div>
+
+    </div>
+
+    <div class="column-right">
+      
+      <div class="config-card card-branding">
+        <div class="card-header">Status & Overlays</div>
+        
+        <div class="input-wrapper">
+          <input type="text" id="statusBar" class="input-field" placeholder=" ">
+          <label for="statusBar" class="input-label">Live Status Bar Text</label>
+        </div>
+
+        <div class="input-group">
+          <div class="input-wrapper">
+            <input type="text" id="brandTitle" class="input-field" placeholder=" ">
+            <label for="brandTitle" class="input-label">Top-Left Heading</label>
+          </div>
+          <div class="input-wrapper">
+            <input type="text" id="brandSub" class="input-field" placeholder=" ">
+            <label for="brandSub" class="input-label">Sub-text</label>
+          </div>
+        </div>
+
+        <div class="input-wrapper">
+          <input type="text" id="brandLogo" class="input-field" placeholder=" ">
+          <label for="brandLogo" class="input-label">Logo Image URL</label>
+        </div>
+
+        <span class="section-label">Timer Settings</span>
+        <div class="input-wrapper">
+          <input type="text" id="timerMessage" class="input-field" placeholder=" " value="Starting in">
+          <label for="timerMessage" class="input-label">Timer Prefix</label>
+        </div>
+        <div class="input-wrapper" style="margin-bottom: 0;">
+          <input type="datetime-local" id="timerTarget" class="input-field" placeholder=" ">
+          <label for="timerTarget" class="input-label">Target Time</label>
+        </div>
+      </div>
+
+      <div class="config-card card-custom" style="margin-bottom: 0;">
+        <div class="card-header">Custom Graphic Module</div>
+        
+        <div style="display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px;">
+          <div class="input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
+            <input type="text" id="customImg" class="input-field" placeholder=" ">
+            <label for="customImg" class="input-label">Main Image URL</label>
+          </div>
+          <button type="button" class="btn-placeholder" onclick="document.getElementById('customImg').value='https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=1305&auto=format&fit=crop'; document.getElementById('customImg').dispatchEvent(new Event('change'));">Demo Image</button>
+        </div>
+        
+        <div class="input-wrapper">
+          <input type="text" id="customTitle" class="input-field" placeholder=" ">
+          <label for="customTitle" class="input-label">Main Heading</label>
+        </div>
+        <div class="input-wrapper">
+          <input type="text" id="customText" class="input-field" placeholder=" ">
+          <label for="customText" class="input-label">Sub-text Description</label>
+        </div>
+        
+        <div class="input-wrapper" style="margin-bottom: 0;">
+          <textarea id="customHtml" class="input-field" placeholder=" " rows="3"></textarea>
+          <label for="customHtml" class="input-label">Advanced HTML/CSS Injector</label>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      onValue,
+      goOnline,
+      goOffline
+    } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-database.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyCOOZT69onGu6rJcqHe0e6ryI4rz5gK-uM",
+  authDomain: "hisapbook.firebaseapp.com",
+  databaseURL: "https://hisapbook-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "hisapbook",
+  storageBucket: "hisapbook.firebasestorage.app",
+  messagingSenderId: "918573857911",
+  appId: "1:918573857911:web:5d88f96da79ab77d98da72"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const matchRef = ref(db, 'broadcast_state');
+    const connectedRef = ref(db, ".info/connected");
+
+    let state = {
+      lastUpdated: 0,
+      history: [],
+      batTeam: "IND",
+      bowlTeam: "AUS",
+      runs: 0,
+      wickets: 0,
+      totalBalls: 0,
+      maxOvers: 20,
+      innings: 1,
+      target: 0,
+      thisOver: [],
+      legalBallsThisOver: 0,
+      activeScene: "live",
+      statusBar: "Match starting soon...",
+      winText: "",
+      winSubText: "",
+      effectType: "",
+      effectTimestamp: 0,
+      timerMessage: "MATCH STARTS IN",
+      timerTarget: "",
+      brandTitle: "",
+      brandSub: "",
+      brandLogo: "",
+      customTitle: "",
+      customText: "",
+      customImg: "",
+      customHtml: "", 
+      showParticles: false 
+    };
+
+    let isConnected = false;
+    let needsSync = false;
+
+    function updateBadge(text, color, blink) {
+      const badge = document.getElementById('topBadge');
+      if (!badge) return;
+      document.getElementById('topBadge').style.color = color;
+      document.getElementById('topBadgeDot').style.backgroundColor = color;
+      document.getElementById('topBadgeText').innerText = text;
+      if (blink) badge.classList.add('is-blinking'); else badge.classList.remove('is-blinking');
+    }
+
+    function evaluateSystemStatus() {
+      const sysStatus = document.getElementById('systemStatusText');
+      if (!sysStatus) return;
+      if (!navigator.onLine) {
+        updateBadge("OFFLINE", "var(--warning)", false);
+        sysStatus.innerText = "Saving Offline"; sysStatus.style.color = "var(--warning)";
+      } else if (!isConnected) {
+        updateBadge("NO DB", "var(--warning)", false);
+        sysStatus.innerText = "No Server"; sysStatus.style.color = "var(--warning)";
+      } else {
+        updateBadge("LIVE", "var(--danger)", true);
+        sysStatus.innerText = "Control Panel"; sysStatus.style.color = "var(--text-main)";
+        if (needsSync) {
+          set(matchRef, state); needsSync = false;
+        }
+      }
+    }
+
+    window.addEventListener('online', () => { goOnline(db); evaluateSystemStatus(); });
+    window.addEventListener('offline', () => { goOffline(db); evaluateSystemStatus(); });
+    onValue(connectedRef, (snap) => { isConnected = snap.val() === true; evaluateSystemStatus(); });
+
+    onValue(matchRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const dbState = snapshot.val();
+        if (dbState.lastUpdated > state.lastUpdated) {
+          state = dbState; updateUI();
+        }
+      }
+    });
+
+    window.setScene = (scene) => {
+      state.activeScene = scene;
+      document.querySelectorAll('.scene-btn').forEach(btn => btn.classList.remove('active'));
+      const btn = document.getElementById('btn-scene-' + scene);
+      if (btn) btn.classList.add('active');
+      syncToFirebase();
+    };
+
+    window.triggerEffect = (type) => {
+      state.effectType = type; state.effectTimestamp = Date.now(); syncToFirebase();
+    };
+
+    window.declareResult = () => {
+      if (state.innings === 1) {
+        alert("Match is still in 1st Innings!"); return;
+      }
+      let team1 = state.bowlTeam;
+      let team2 = state.batTeam;
+      let t1Score = state.target - 1;
+      let t2Score = state.runs;
+
+      if (t2Score >= state.target) {
+        state.winText = `${team2} WINS`; state.winSubText = `by ${10 - state.wickets} wickets (Defeated ${team1})`;
+      } else if (t2Score < t1Score) {
+        state.winText = `${team1} WINS`; state.winSubText = `by ${t1Score - t2Score} runs (Defeated ${team2})`;
+      } else {
+        state.winText = "MATCH TIED"; state.winSubText = `Both teams scored ${t1Score} runs`;
+      }
+      window.setScene('winner');
+    };
+
+    function updateUI() {
+      const safeUpdate = (id, value) => {
+        const el = document.getElementById(id); 
+        if (el && document.activeElement !== el) {
+          el.value = value ?? "";
+        }
+      };
+      safeUpdate('statusBar', state.statusBar); 
+      safeUpdate('timerMessage', state.timerMessage); 
+      safeUpdate('timerTarget', state.timerTarget);
+      safeUpdate('brandTitle', state.brandTitle); 
+      safeUpdate('brandSub', state.brandSub); 
+      safeUpdate('brandLogo', state.brandLogo);
+      safeUpdate('customTitle', state.customTitle); 
+      safeUpdate('customText', state.customText); 
+      safeUpdate('customImg', state.customImg);
+      safeUpdate('customHtml', state.customHtml); 
+
+      const particleToggle = document.getElementById('particleToggle');
+      if(particleToggle) particleToggle.checked = !!state.showParticles;
+
+      document.querySelectorAll('.scene-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('btn-scene-' + (state.activeScene || 'live'));
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    async function syncToFirebase() {
+      const getVal = (id, fallback) => {
+        const el = document.getElementById(id);
+        return el !== null ? el.value : fallback;
+      };
+
+      state.statusBar = getVal('statusBar', state.statusBar);
+      state.timerMessage = getVal('timerMessage', state.timerMessage);
+      state.timerTarget = getVal('timerTarget', state.timerTarget);
+      state.brandTitle = getVal('brandTitle', state.brandTitle);
+      state.brandSub = getVal('brandSub', state.brandSub);
+      state.brandLogo = getVal('brandLogo', state.brandLogo);
+      state.customTitle = getVal('customTitle', state.customTitle);
+      state.customText = getVal('customText', state.customText);
+      state.customImg = getVal('customImg', state.customImg);
+      state.customHtml = getVal('customHtml', state.customHtml); 
+      
+      state.showParticles = document.getElementById('particleToggle')?.checked || false;
+      state.lastUpdated = Date.now();
+
+      updateUI();
+      localStorage.setItem('admin_broadcast_backup', JSON.stringify(state));
+      if (navigator.onLine && isConnected) {
+        await set(matchRef, state).catch(e => console.warn("Firebase sync delayed")); needsSync = false;
+      } else {
+        needsSync = true;
+      }
+    }
+
+    document.querySelectorAll('input, textarea').forEach(el => el.addEventListener('change', syncToFirebase));
+
+    async function initSystem() {
+      const localBackup = localStorage.getItem('admin_broadcast_backup');
+      if (localBackup) {
+        try {
+          state = JSON.parse(localBackup); updateUI();
+        } catch (e) {}
+      }
+      get(matchRef).then((snapshot) => {
+        if (snapshot.exists()) {
+          const firebaseState = snapshot.val();
+          if (!state.lastUpdated || (firebaseState.lastUpdated > state.lastUpdated)) {
+            state = firebaseState; 
+            if (!state.thisOver) state.thisOver = []; 
+            if (!state.history) state.history = []; 
+            if (state.showParticles === undefined) state.showParticles = false; 
+            if (state.customHtml === undefined) state.customHtml = "";
+            updateUI();
+          } else if (state.lastUpdated > firebaseState.lastUpdated) {
+            set(matchRef, state);
+          }
+        } else {
+          set(matchRef, state);
+        }
+        evaluateSystemStatus();
+      });
+    }
+    initSystem();
+  </script>
+</body>
+</html>
