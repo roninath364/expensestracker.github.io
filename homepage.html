@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
 <meta name="description" content="A personal homepage with countdowns, notes, and custom shortcuts.">
-<meta http-equiv="Cache-Control" content="max-age=31536000, public, immutable">
 <title>Homepage</title>
 
 <style>
@@ -166,7 +165,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 
 .manager-page {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 100;
-  overflow-y: auto; padding: 24px 20px 40px; opacity: 0; transform: translateY(30px); pointer-events: none;
+  overflow-y: auto; padding: 24px 20px 48px; opacity: 0; transform: translateY(30px); pointer-events: none;
   transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .manager-page.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
@@ -188,15 +187,49 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 }
 .action-pill-btn:hover { border-color: var(--accent); color: var(--accent); }
 
+/* Hero Countdown */
 .countdown {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 20px 22px; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
   box-shadow: var(--shadow-md); border: var(--border-w) solid var(--line);
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); margin-bottom: 12px; 
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s ease;
+  margin-bottom: 14px; 
 }
 @media (prefers-color-scheme: dark) {
   .countdown { border-color: rgba(255,255,255,0.08); }
 }
+
+/* Compact Empty Event Card */
+.countdown.empty-state {
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+  border: var(--border-w) dashed var(--line);
+  cursor: pointer;
+}
+.countdown.empty-state:hover {
+  border-color: var(--accent);
+}
+.countdown.empty-state .event-name {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 2px;
+  color: var(--text);
+}
+.countdown.empty-state .event-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.countdown.empty-state .days-number {
+  font-size: 20px;
+  line-height: 1;
+}
+.countdown.empty-state .days-label {
+  display: none;
+}
+
 .countdown-left { flex: 1; min-width: 0; }
 .event-name { margin: 0 0 4px; font-size: clamp(20px, 4.5vw, 26px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; overflow-wrap: anywhere; }
 .event-meta { color: var(--text-soft); font-size: 13px; font-weight: 600; }
@@ -205,14 +238,14 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 .days-number.text-word { font-size: clamp(24px, 6vw, 32px); letter-spacing: -0.01em; }
 .days-label { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
 
-/* Flat, Unified Loan & Expense Card (No nested cards) */
+/* Private Financial Card inside Settings Page */
 .finance-hero {
   background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
   color: #ffffff;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   padding: 18px 18px 16px;
-  margin-bottom: 14px;
+  margin-bottom: 28px;
   position: relative;
   overflow: hidden;
 }
@@ -267,7 +300,6 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 }
 .finance-eye-btn svg { width: 16px; height: 16px; }
 
-/* Flat 3-column metrics row with subtle vertical dividers */
 .finance-metrics-row {
   display: grid; grid-template-columns: repeat(3, 1fr);
   position: relative; z-index: 1;
@@ -299,7 +331,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 }
 .finance-expense-footer strong { color: #ffffff; font-weight: 800; }
 
-.event-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+.event-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
 .event-tile {
   display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
   padding: 20px 16px; border-radius: var(--radius-lg); background: var(--panel); 
@@ -382,7 +414,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 .shortcut-label { font-size: 11px; font-weight: 600; color: var(--text-soft); width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shortcut-add .shortcut-icon svg { color: var(--muted); }
 
-/* BOTTOM SHEET MODALS (No extra bottom spacing) */
+/* BOTTOM SHEET MODALS */
 .modal-backdrop {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2000;
   display: flex; align-items: flex-end; justify-content: center;
@@ -457,8 +489,9 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 .shortcut-preview-text small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
 /* Manager / Settings Lists */
-.manager-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: var(--border-w) solid var(--line); }
-.back-button { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow-sm); color: var(--text); transition: transform 0.2s; border: var(--border-w) solid var(--line); }
+.manager-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: var(--border-w) solid var(--line); }
+.manager-header-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.back-button { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow-sm); color: var(--text); transition: transform 0.2s; border: var(--border-w) solid var(--line); }
 .back-button svg { width: 20px; height: 20px; margin-right: 2px; }
 .manager-title { font-size: 24px; font-weight: 800; margin: 0; }
 .manager-subtitle { font-size: 13px; color: var(--text-soft); margin-top: 2px; }
@@ -518,12 +551,11 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 <div class="page-container">
   <div id="hpToast" class="toast-banner" hidden></div>
 
-  <!-- HOME PAGE -->
+  <!-- HOME PAGE (Public-Safe: No Financial Data Shown Here) -->
   <main class="home-page" id="homePage">
     <section class="welcome animate-in" style="animation-delay: 0s">
       <div id="greeting" class="greeting">Hello</div>
       <div class="header-right">
-        <button class="action-pill-btn" id="authActionBtn" type="button" hidden>Sign Out</button>
         <button class="edit-link" id="openSettings" type="button" aria-label="Settings">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -533,60 +565,15 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
       </div>
     </section>
 
-    <!-- Hero Countdown -->
-    <section id="countdown" class="countdown animate-in" style="animation-delay: 0.1s" aria-live="polite">
+    <!-- Hero Countdown (Collapses into compact empty card when no upcoming event) -->
+    <section id="countdown" class="countdown empty-state animate-in" style="animation-delay: 0.1s" aria-live="polite" role="button" tabindex="0">
       <div class="countdown-left">
-        <div id="eventName" class="event-name">Loading...</div>
-        <div id="eventMeta" class="event-meta">...</div>
+        <div id="eventName" class="event-name">No upcoming events</div>
+        <div id="eventMeta" class="event-meta">Tap to add a countdown</div>
       </div>
       <div class="countdown-right">
-        <div id="daysNumber" class="days-number">—</div>
-        <div id="daysLabel" class="days-label">DAYS LEFT</div>
-      </div>
-    </section>
-
-    <!-- Loan & Expense Card -->
-    <section id="loanSummaryStrip" class="finance-hero animate-in" style="animation-delay: 0.12s" aria-label="Loan and Expense Summary">
-      <div id="financeLockedBox" class="auth-lock-row">
-        <span>Sign in to view loan &amp; expense totals</span>
-        <button type="button" class="auth-unlock-btn" id="unlockFinanceBtn">Sign In</button>
-      </div>
-
-      <div id="financeUnlockedBox" hidden>
-        <div class="finance-top-row">
-          <div>
-            <div class="finance-eyebrow">Payable in 30 Days</div>
-            <div id="loanDue30Days" class="finance-main-total">₹••••</div>
-          </div>
-          <div class="finance-actions">
-            <button type="button" class="finance-card-btn" id="openAddExpenseBtn">+ Expense</button>
-            <button type="button" class="finance-eye-btn" id="toggleFinanceDetailsBtn" aria-label="Show or hide amounts" title="Show/Hide details">
-              <svg id="finEyeOpen" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg id="finEyeClosed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="finance-metrics-row">
-          <div class="finance-metric">
-            <div id="loanEmi1Meta" class="finance-metric-label">Upcoming 1</div>
-            <div id="loanEmi1Val" class="finance-metric-value">₹••••</div>
-          </div>
-          <div class="finance-metric">
-            <div id="loanEmi2Meta" class="finance-metric-label">Upcoming 2</div>
-            <div id="loanEmi2Val" class="finance-metric-value">₹••••</div>
-          </div>
-          <div class="finance-metric">
-            <div class="finance-metric-label">Next Batch Sum</div>
-            <div id="loanBatch1Val" class="finance-metric-value">₹••••</div>
-          </div>
-        </div>
-
-        <div class="finance-expense-footer">
-          <span>Project: <strong id="activeProjName">—</strong></span>
-          <span>Expenses: <strong id="projExpenseTotal">₹••••</strong></span>
-          <span>Today: <strong id="projTodayTotal">₹••••</strong></span>
-        </div>
+        <div id="daysNumber" class="days-number">+</div>
+        <div id="daysLabel" class="days-label" hidden>DAYS LEFT</div>
       </div>
     </section>
 
@@ -620,18 +607,66 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     </section>
   </main>
 
-  <!-- FULL-SCREEN SETTINGS PAGE -->
+  <!-- FULL-SCREEN SETTINGS PAGE (Contains Private Financial Section) -->
   <main class="manager-page" id="managerPage">
     <div class="manager-inner">
       <header class="manager-header">
-        <button class="back-button" id="backHome" type="button" aria-label="Back to homepage">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
-        </button>
-        <div>
-          <h1 class="manager-title">Settings</h1>
-          <p class="manager-subtitle">Manage countdowns & shortcuts</p>
+        <div class="manager-header-left">
+          <button class="back-button" id="backHome" type="button" aria-label="Back to homepage">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+          </button>
+          <div>
+            <h1 class="manager-title">Settings</h1>
+            <p class="manager-subtitle">Private finance, countdowns &amp; shortcuts</p>
+          </div>
         </div>
+        <button class="action-pill-btn" id="authActionBtn" type="button" hidden>Sign Out</button>
       </header>
+
+      <!-- Private Loan & Expense Section (Moved to Settings Page) -->
+      <section id="loanSummaryStrip" class="finance-hero" aria-label="Loan and Expense Summary">
+        <div id="financeLockedBox" class="auth-lock-row">
+          <span>Sign in to view private loan &amp; expense totals</span>
+          <button type="button" class="auth-unlock-btn" id="unlockFinanceBtn">Sign In</button>
+        </div>
+
+        <div id="financeUnlockedBox" hidden>
+          <div class="finance-top-row">
+            <div>
+              <div class="finance-eyebrow">Payable in 30 Days</div>
+              <div id="loanDue30Days" class="finance-main-total">₹••••</div>
+            </div>
+            <div class="finance-actions">
+              <button type="button" class="finance-card-btn" id="openAddExpenseBtn">+ Expense</button>
+              <button type="button" class="finance-eye-btn" id="toggleFinanceDetailsBtn" aria-label="Show or hide amounts" title="Show/Hide details">
+                <svg id="finEyeOpen" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg id="finEyeClosed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="finance-metrics-row">
+            <div class="finance-metric">
+              <div id="loanEmi1Meta" class="finance-metric-label">Upcoming 1</div>
+              <div id="loanEmi1Val" class="finance-metric-value">₹••••</div>
+            </div>
+            <div class="finance-metric">
+              <div id="loanEmi2Meta" class="finance-metric-label">Upcoming 2</div>
+              <div id="loanEmi2Val" class="finance-metric-value">₹••••</div>
+            </div>
+            <div class="finance-metric">
+              <div class="finance-metric-label">Next Batch Sum</div>
+              <div id="loanBatch1Val" class="finance-metric-value">₹••••</div>
+            </div>
+          </div>
+
+          <div class="finance-expense-footer">
+            <span>Project: <strong id="activeProjName">—</strong></span>
+            <span>Expenses: <strong id="projExpenseTotal">₹••••</strong></span>
+            <span>Today: <strong id="projTodayTotal">₹••••</strong></span>
+          </div>
+        </div>
+      </section>
 
       <div class="manager-content">
         <section>
@@ -660,7 +695,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     </div>
   </main>
 
-  <!-- AUTHENTICATION GATE MODAL (NO AUTO-KEYBOARD) -->
+  <!-- AUTHENTICATION GATE MODAL -->
   <div id="authGateModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-drag-handle"></div>
@@ -793,7 +828,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 
 </div>
 
-<!-- Supabase & Application Logic -->
+<!-- Supabase & Application Logic (SWR Cache + Silent Background Revalidation) -->
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
 
@@ -801,13 +836,19 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
   const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFiZHp3d3FrY2puZmNxbGdua25jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0MzgyNTEsImV4cCI6MjEwMzAxNDI1MX0.GgeDNJCZwQdbfe9pKsDiV8Ld6rgJm_WkccI7iGbB4mg';
   const supabase = createClient(supabaseUrl, supabaseKey);
 
-  const EVENTS_KEY = "countdownHome.events.v3";
-  const SHORTCUTS_KEY = "countdownHome.shortcuts.v1";
-  const NOTES_KEY = "countdownHome.notes.v1";
-  const TASKS_KEY = "countdownHome.tasks.v1";
-  const FINANCE_HIDDEN_KEY = "countdownHome.financeHidden.v1";
-  const HOMEPAGE_DOC_ID = "default";
+  // Versioned Cache Keys for Instant Zero-Latency Boot
+  const CACHE_KEYS = {
+    EVENTS: "countdownHome.events.v3",
+    SHORTCUTS: "countdownHome.shortcuts.v1",
+    NOTES: "countdownHome.notes.v1",
+    TASKS: "countdownHome.tasks.v1",
+    SYNC_TS: "countdownHome.syncTimestamp.v1",
+    FINANCE_HIDDEN: "countdownHome.financeHidden.v1",
+    FINANCE_SNAPSHOT: "countdownHome.financeSnapshot.v1",
+    PROJECTS_CACHE: "countdownHome.projectsCache.v1"
+  };
 
+  const HOMEPAGE_DOC_ID = "default";
   const $ = id => document.getElementById(id);
 
   let events = [];
@@ -819,7 +860,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
   let selectedEntryType = "expense";
   let pendingAfterAuthAction = null;
 
-  const storedHiddenFlag = localStorage.getItem(FINANCE_HIDDEN_KEY);
+  const storedHiddenFlag = localStorage.getItem(CACHE_KEYS.FINANCE_HIDDEN);
   let isFinanceDetailsHidden = storedHiddenFlag === null ? true : storedHiddenFlag === "true";
 
   let loanSummaryData = {
@@ -845,11 +886,55 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
   let publicChannel = null;
   let privateFinanceChannel = null;
   let toastTimer = null;
+  let isRevalidatingPublic = false;
+  let isRevalidatingFinance = false;
   
   let pressTimer;
   const PRESS_DELAY = 400;
   let isInitialRender = true;
   let hasAnimatedFinanceEntry = false;
+
+  // Register Inline Service Worker for Aggressive App-Shell & CDN Caching
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    const swCode = `
+      const CACHE_NAME = "hp-sw-shell-v2";
+      self.addEventListener("install", (e) => {
+        self.skipWaiting();
+        e.waitUntil(
+          caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]).catch(() => {}))
+        );
+      });
+      self.addEventListener("activate", (e) => {
+        e.waitUntil(
+          caches.keys().then((keys) => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+            .then(() => self.clients.claim())
+        );
+      });
+      self.addEventListener("fetch", (e) => {
+        const req = e.request;
+        if (req.method !== "GET") return;
+        const url = new URL(req.url);
+        // Never intercept live Supabase REST/Realtime/Auth API calls
+        if (url.hostname.includes("supabase.co")) return;
+        // Stale-While-Revalidate for HTML shell & CDN modules
+        e.respondWith(
+          caches.open(CACHE_NAME).then(async (cache) => {
+            const cached = await cache.match(req);
+            const networkFetch = fetch(req).then((res) => {
+              if (res && res.ok) cache.put(req, res.clone());
+              return res;
+            }).catch(() => cached);
+            return cached || networkFetch;
+          })
+        );
+      });
+    `;
+    try {
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    } catch {}
+  }
 
   function escapeHTML(value) { return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
   function createId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`; }
@@ -929,7 +1014,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
       return;
     }
 
-    const duration = isEntry ? 750 : 520;
+    const duration = isEntry ? 700 : 480;
     let startTime = null;
 
     const tick = (ts) => {
@@ -986,11 +1071,11 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     return { color, initial };
   }
 
-  const defaultShortcuts = [
+  const defaultShortcuts = [
     { id: "default-youtube", name: "YouTube", url: "https://www.youtube.com/", icon: "youtube" },
     { id: "default-assamcareer", name: "AssamCareer", url: "https://assamcareer.com/", icon: "assamcareer" },
     { id: "default-gmail", name: "Gmail", url: "https://mail.google.com/", icon: "gmail" },
-    { id: "default-amazon", name: "Amazon", url: "https://www.amazon.in/", icon: "amazon" },
+    { id: "default-amazon", name: "Amazon", url: "https://www.amazon.in/", icon: "amazon" },
   ];
 
   function normalizeUrl(urlStr) {
@@ -1008,13 +1093,60 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     return Array.isArray(arr) ? arr.map(t => ({ id: String(t.id || createId()), text: String(t.text).trim().slice(0, 200), done: !!t.done })).filter(t => t.text) : [];
   }
 
-  /* Cache & Supabase Sync Logic */
-  function load() {
-    try { let r = localStorage.getItem(EVENTS_KEY); events = r ? normalizeEvents(JSON.parse(r)) : []; } catch { events = []; }
-    try { const r = localStorage.getItem(SHORTCUTS_KEY); customShortcuts = r ? normalizeShortcuts(JSON.parse(r)) : []; } catch { customShortcuts = []; }
-    try { const r = localStorage.getItem(NOTES_KEY); notesText = r || ""; } catch { notesText = ""; }
-    try { const r = localStorage.getItem(TASKS_KEY); tasksList = r ? normalizeTasks(JSON.parse(r)) : []; } catch { tasksList = []; }
-    lastUpdateTimestamp = parseInt(localStorage.getItem("syncTimestamp") || "0", 10);
+  /* =========================================================
+     1. HIGHLY CACHED BOOT + SILENT BACKGROUND MUTATION (SWR)
+     ========================================================= */
+  function loadFromCache() {
+    try { const r = localStorage.getItem(CACHE_KEYS.EVENTS); events = r ? normalizeEvents(JSON.parse(r)) : []; } catch { events = []; }
+    try { const r = localStorage.getItem(CACHE_KEYS.SHORTCUTS); customShortcuts = r ? normalizeShortcuts(JSON.parse(r)) : []; } catch { customShortcuts = []; }
+    try { const r = localStorage.getItem(CACHE_KEYS.NOTES); notesText = r || ""; } catch { notesText = ""; }
+    try { const r = localStorage.getItem(CACHE_KEYS.TASKS); tasksList = r ? normalizeTasks(JSON.parse(r)) : []; } catch { tasksList = []; }
+    lastUpdateTimestamp = parseInt(localStorage.getItem(CACHE_KEYS.SYNC_TS) || localStorage.getItem("syncTimestamp") || "0", 10);
+
+    // Hydrate cached private finance & projects immediately for instant settings view
+    try {
+      const finSnap = localStorage.getItem(CACHE_KEYS.FINANCE_SNAPSHOT);
+      if (finSnap) {
+        const parsed = JSON.parse(finSnap);
+        if (parsed.loanSummaryData) loanSummaryData = parsed.loanSummaryData;
+        if (parsed.expenseSummaryData) expenseSummaryData = parsed.expenseSummaryData;
+      }
+      const projCache = localStorage.getItem(CACHE_KEYS.PROJECTS_CACHE);
+      if (projCache) {
+        const parsedProj = JSON.parse(projCache);
+        if (Array.isArray(parsedProj)) userProjects = parsedProj;
+      }
+    } catch {}
+  }
+
+  function persistPublicCache() {
+    try {
+      localStorage.setItem(CACHE_KEYS.EVENTS, JSON.stringify(events));
+      localStorage.setItem(CACHE_KEYS.SHORTCUTS, JSON.stringify(customShortcuts));
+      localStorage.setItem(CACHE_KEYS.NOTES, notesText);
+      localStorage.setItem(CACHE_KEYS.TASKS, JSON.stringify(tasksList));
+      localStorage.setItem(CACHE_KEYS.SYNC_TS, String(lastUpdateTimestamp));
+    } catch {}
+  }
+
+  function persistFinanceCache(userId) {
+    if (!userId) return;
+    try {
+      localStorage.setItem(CACHE_KEYS.FINANCE_SNAPSHOT, JSON.stringify({
+        userId,
+        loanSummaryData,
+        expenseSummaryData,
+        cachedAt: Date.now()
+      }));
+      localStorage.setItem(CACHE_KEYS.PROJECTS_CACHE, JSON.stringify(userProjects));
+    } catch {}
+  }
+
+  function clearFinanceCache() {
+    try {
+      localStorage.removeItem(CACHE_KEYS.FINANCE_SNAPSHOT);
+      localStorage.removeItem(CACHE_KEYS.PROJECTS_CACHE);
+    } catch {}
   }
 
   function applyRemoteHomepagePayload(payload) {
@@ -1025,41 +1157,48 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     const remoteNotes = payload.notes || "";
     const remoteTasks = normalizeTasks(payload.tasks);
 
-    const localStr = JSON.stringify({ e: events, s: customShortcuts, n: notesText, t: tasksList });
-    const remoteStr = JSON.stringify({ e: remoteEvents, s: remoteShortcuts, n: remoteNotes, t: remoteTasks });
+    const localSnapshot = JSON.stringify({ e: events, s: customShortcuts, n: notesText, t: tasksList });
+    const remoteSnapshot = JSON.stringify({ e: remoteEvents, s: remoteShortcuts, n: remoteNotes, t: remoteTasks });
 
-    if (localStr !== remoteStr && (remoteTimestamp > lastUpdateTimestamp || lastUpdateTimestamp === 0)) {
+    if (localSnapshot !== remoteSnapshot && (remoteTimestamp >= lastUpdateTimestamp || lastUpdateTimestamp === 0)) {
+      const eventsChanged = JSON.stringify(events) !== JSON.stringify(remoteEvents);
+      const shortcutsChanged = JSON.stringify(customShortcuts) !== JSON.stringify(remoteShortcuts);
+      const tasksChanged = JSON.stringify(tasksList) !== JSON.stringify(remoteTasks);
+      const notesChanged = notesText !== remoteNotes;
+
       events = remoteEvents;
       customShortcuts = remoteShortcuts;
       notesText = remoteNotes;
       tasksList = remoteTasks;
       lastUpdateTimestamp = remoteTimestamp || Date.now();
+      persistPublicCache();
 
-      localStorage.setItem(EVENTS_KEY, JSON.stringify(events));
-      localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(customShortcuts));
-      localStorage.setItem(NOTES_KEY, notesText);
-      localStorage.setItem(TASKS_KEY, JSON.stringify(tasksList));
-      localStorage.setItem("syncTimestamp", lastUpdateTimestamp.toString());
+      // Silent DOM mutation: update only the slices that actually changed
+      if (eventsChanged) {
+        renderHome();
+        if ($("managerPage").classList.contains("active")) renderManage();
+      } else if (shortcutsChanged) {
+        renderShortcuts();
+        if ($("managerPage").classList.contains("active")) renderShortcutSettings();
+      }
 
-      renderHome();
-      renderTasks();
-      if (document.activeElement !== $("notesArea")) {
+      if (tasksChanged) {
+        renderTasks();
+      }
+
+      if (notesChanged && document.activeElement !== $("notesArea")) {
         $("notesArea").value = notesText;
         autoResizeTextarea($("notesArea"));
         $("notesWrapper").classList.toggle("has-text", notesText.trim().length > 0);
       }
-      if ($("managerPage").classList.contains("active")) {
-        renderManage();
-        renderShortcutSettings();
-      }
-    } else if (lastUpdateTimestamp > remoteTimestamp) {
+    } else if (lastUpdateTimestamp > remoteTimestamp && remoteTimestamp > 0) {
       pushToSupabase();
     }
   }
 
   async function pushToSupabase() {
     lastUpdateTimestamp = Date.now();
-    localStorage.setItem("syncTimestamp", lastUpdateTimestamp.toString());
+    persistPublicCache();
 
     const rowPayload = {
       id: HOMEPAGE_DOC_ID,
@@ -1082,7 +1221,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 
   function pushToSupabaseDebounced() {
     clearTimeout(syncTimeout);
-    syncTimeout = setTimeout(pushToSupabase, 1200);
+    syncTimeout = setTimeout(pushToSupabase, 1000);
   }
 
   function populateProjectSelect() {
@@ -1097,61 +1236,80 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     }
   }
 
-  async function loadAuthenticatedFinanceData(userId) {
-    if (!userId) return;
+  // Silently revalidates private finance & mutates DOM only if server numbers changed
+  async function revalidateAuthenticatedFinanceData(userId) {
+    if (!userId || !navigator.onLine || isRevalidatingFinance) return;
+    isRevalidatingFinance = true;
 
-    const [loanRes, projRes] = await Promise.all([
-      supabase.rpc("get_loan_dashboard_data", { p_user_id: userId }),
-      supabase.from("projects").select("id, name").eq("user_id", userId).order("created_at", { ascending: true })
-    ]);
+    try {
+      const [loanRes, projRes] = await Promise.all([
+        supabase.rpc("get_loan_dashboard_data", { p_user_id: userId }),
+        supabase.from("projects").select("id, name").eq("user_id", userId).order("created_at", { ascending: true })
+      ]);
 
-    if (!loanRes.error && loanRes.data) {
-      const summary = loanRes.data.summary || {};
-      const cashflow = loanRes.data.cashflow || {};
-      const batches = Array.isArray(cashflow.batches) ? cashflow.batches : [];
-      loanSummaryData = {
-        due_in_30_days: Number(summary.due_in_30_days) || 0,
-        first_upcoming: cashflow.first_upcoming || null,
-        second_upcoming: cashflow.second_upcoming || null,
-        most_upcoming_batch_sum: batches[0] ? (Number(batches[0].total_amount) || 0) : 0
-      };
-    }
+      let nextLoanSummary = { ...loanSummaryData };
+      let nextExpenseSummary = { ...expenseSummaryData };
 
-    if (!projRes.error && Array.isArray(projRes.data)) {
-      userProjects = projRes.data;
-      populateProjectSelect();
-
-      const savedId = localStorage.getItem("lastActiveProjectId");
-      const activeProj = userProjects.find(p => p.id === savedId) || userProjects[0] || null;
-
-      if (activeProj) {
-        const { data: expRows } = await supabase
-          .from("expenses")
-          .select("cost, date, type")
-          .eq("project_id", activeProj.id);
-
-        const todayStr = dateToday();
-        let totalExp = 0;
-        let todaySum = 0;
-        (expRows || []).forEach(r => {
-          const amt = Number(r.cost) || 0;
-          if (r.type === "expense") {
-            totalExp += amt;
-            if (r.date === todayStr) todaySum += amt;
-          }
-        });
-
-        expenseSummaryData = {
-          projectName: activeProj.name,
-          totalExpense: totalExp,
-          todayTotal: todaySum
+      if (!loanRes.error && loanRes.data) {
+        const summary = loanRes.data.summary || {};
+        const cashflow = loanRes.data.cashflow || {};
+        const batches = Array.isArray(cashflow.batches) ? cashflow.batches : [];
+        nextLoanSummary = {
+          due_in_30_days: Number(summary.due_in_30_days) || 0,
+          first_upcoming: cashflow.first_upcoming || null,
+          second_upcoming: cashflow.second_upcoming || null,
+          most_upcoming_batch_sum: batches[0] ? (Number(batches[0].total_amount) || 0) : 0
         };
-      } else {
-        expenseSummaryData = { projectName: "None", totalExpense: 0, todayTotal: 0 };
       }
-    }
 
-    renderLoanSummary();
+      if (!projRes.error && Array.isArray(projRes.data)) {
+        userProjects = projRes.data;
+        populateProjectSelect();
+
+        const savedId = localStorage.getItem("lastActiveProjectId");
+        const activeProj = userProjects.find(p => p.id === savedId) || userProjects[0] || null;
+
+        if (activeProj) {
+          const { data: expRows } = await supabase
+            .from("expenses")
+            .select("cost, date, type")
+            .eq("project_id", activeProj.id);
+
+          const todayStr = dateToday();
+          let totalExp = 0;
+          let todaySum = 0;
+          (expRows || []).forEach(r => {
+            const amt = Number(r.cost) || 0;
+            if (r.type === "expense") {
+              totalExp += amt;
+              if (r.date === todayStr) todaySum += amt;
+            }
+          });
+
+          nextExpenseSummary = {
+            projectName: activeProj.name,
+            totalExpense: totalExp,
+            todayTotal: todaySum
+          };
+        } else {
+          nextExpenseSummary = { projectName: "None", totalExpense: 0, todayTotal: 0 };
+        }
+      }
+
+      const prevFinStr = JSON.stringify({ l: loanSummaryData, e: expenseSummaryData });
+      const nextFinStr = JSON.stringify({ l: nextLoanSummary, e: nextExpenseSummary });
+
+      loanSummaryData = nextLoanSummary;
+      expenseSummaryData = nextExpenseSummary;
+      persistFinanceCache(userId);
+
+      // Mutate silently only when new data is actually present
+      if (prevFinStr !== nextFinStr) {
+        renderLoanSummary();
+      }
+    } finally {
+      isRevalidatingFinance = false;
+    }
   }
 
   function updateAuthUI() {
@@ -1190,7 +1348,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 
   $("toggleFinanceDetailsBtn")?.addEventListener("click", () => {
     isFinanceDetailsHidden = !isFinanceDetailsHidden;
-    localStorage.setItem(FINANCE_HIDDEN_KEY, String(isFinanceDetailsHidden));
+    localStorage.setItem(CACHE_KEYS.FINANCE_HIDDEN, String(isFinanceDetailsHidden));
     updateFinanceEyeUI();
     renderLoanSummary();
   });
@@ -1207,31 +1365,41 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "loans", filter: `user_id=eq.${userId}` },
-        () => { loadAuthenticatedFinanceData(userId); }
+        () => { revalidateAuthenticatedFinanceData(userId); }
       )
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "expenses", filter: `user_id=eq.${userId}` },
-        () => { loadAuthenticatedFinanceData(userId); }
+        () => { revalidateAuthenticatedFinanceData(userId); }
       )
       .subscribe();
   }
 
-  async function initPublicRealtime() {
-    const { data: rows, error } = await supabase
-      .from("homepage_data")
-      .select("*")
-      .eq("id", HOMEPAGE_DOC_ID)
-      .limit(1);
+  async function revalidatePublicHomepageData() {
+    if (!navigator.onLine || isRevalidatingPublic) return;
+    isRevalidatingPublic = true;
+    try {
+      const { data: rows, error } = await supabase
+        .from("homepage_data")
+        .select("*")
+        .eq("id", HOMEPAGE_DOC_ID)
+        .limit(1);
 
-    if (!error) {
-      const doc = Array.isArray(rows) ? rows[0] : null;
-      if (doc) {
-        applyRemoteHomepagePayload(doc);
-      } else if (events.length > 0 || customShortcuts.length > 0 || tasksList.length > 0 || notesText) {
-        await pushToSupabase();
+      if (!error) {
+        const doc = Array.isArray(rows) ? rows[0] : null;
+        if (doc) {
+          applyRemoteHomepagePayload(doc);
+        } else if (events.length > 0 || customShortcuts.length > 0 || tasksList.length > 0 || notesText) {
+          await pushToSupabase();
+        }
       }
+    } finally {
+      isRevalidatingPublic = false;
     }
+  }
+
+  async function initPublicRealtime() {
+    await revalidatePublicHomepageData();
 
     if (publicChannel) {
       await supabase.removeChannel(publicChannel);
@@ -1249,7 +1417,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
   }
 
   async function initAuthAndSync() {
-    await initPublicRealtime();
+    initPublicRealtime();
 
     const { data: { session } } = await supabase.auth.getSession();
     currentUser = session?.user || null;
@@ -1257,8 +1425,17 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     updateFinanceEyeUI();
 
     if (currentUser) {
-      await loadAuthenticatedFinanceData(currentUser.id);
-      await setupPrivateFinanceRealtime(currentUser.id);
+      // Immediately render cached finance snapshot first, then silently revalidate in background
+      try {
+        const finSnap = JSON.parse(localStorage.getItem(CACHE_KEYS.FINANCE_SNAPSHOT) || "null");
+        if (finSnap && finSnap.userId === currentUser.id) {
+          populateProjectSelect();
+          renderLoanSummary();
+        }
+      } catch {}
+
+      revalidateAuthenticatedFinanceData(currentUser.id);
+      setupPrivateFinanceRealtime(currentUser.id);
     }
 
     supabase.auth.onAuthStateChange(async (_event, newSession) => {
@@ -1268,7 +1445,9 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 
       if (currentUser && currentUser.id !== prevUserId) {
         closeAuthGateModal();
-        await loadAuthenticatedFinanceData(currentUser.id);
+        populateProjectSelect();
+        renderLoanSummary();
+        await revalidateAuthenticatedFinanceData(currentUser.id);
         await setupPrivateFinanceRealtime(currentUser.id);
 
         const action = pendingAfterAuthAction;
@@ -1278,11 +1457,25 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
         }
       } else if (!currentUser) {
         userProjects = [];
+        clearFinanceCache();
         if (privateFinanceChannel) {
           await supabase.removeChannel(privateFinanceChannel);
           privateFinanceChannel = null;
         }
       }
+    });
+
+    // Silent background revalidation when tab regains focus or network reconnects
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        revalidatePublicHomepageData();
+        if (currentUser) revalidateAuthenticatedFinanceData(currentUser.id);
+      }
+    });
+
+    window.addEventListener("online", () => {
+      revalidatePublicHomepageData();
+      if (currentUser) revalidateAuthenticatedFinanceData(currentUser.id);
     });
   }
 
@@ -1447,14 +1640,14 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     } else {
       closeAddExpenseModal();
       showToast(selectedEntryType === "income" ? "Income added" : "Expense added");
-      await loadAuthenticatedFinanceData(currentUser.id);
+      await revalidateAuthenticatedFinanceData(currentUser.id);
     }
   };
   
-  function saveEvents() { try { localStorage.setItem(EVENTS_KEY, JSON.stringify(events)); pushToSupabase(); return true; } catch { return false; } }
-  function saveShortcuts() { try { localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(customShortcuts)); pushToSupabase(); return true; } catch { return false; } }
-  function saveTasks() { try { localStorage.setItem(TASKS_KEY, JSON.stringify(tasksList)); pushToSupabase(); return true; } catch { return false; } }
-  function saveNotes() { try { localStorage.setItem(NOTES_KEY, notesText); pushToSupabaseDebounced(); return true; } catch { return false; } }
+  function saveEvents() { try { localStorage.setItem(CACHE_KEYS.EVENTS, JSON.stringify(events)); pushToSupabase(); return true; } catch { return false; } }
+  function saveShortcuts() { try { localStorage.setItem(CACHE_KEYS.SHORTCUTS, JSON.stringify(customShortcuts)); pushToSupabase(); return true; } catch { return false; } }
+  function saveTasks() { try { localStorage.setItem(CACHE_KEYS.TASKS, JSON.stringify(tasksList)); pushToSupabase(); return true; } catch { return false; } }
+  function saveNotes() { try { localStorage.setItem(CACHE_KEYS.NOTES, notesText); pushToSupabaseDebounced(); return true; } catch { return false; } }
 
   function autoResizeTextarea(el) {
     el.style.height = 'auto';
@@ -1568,8 +1761,8 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     updateFinanceEyeUI();
     if (!currentUser) return;
 
-    const isEntry = !hasAnimatedFinanceEntry && !isFinanceDetailsHidden;
-    if (!isFinanceDetailsHidden) {
+    const isEntry = !hasAnimatedFinanceEntry && !isFinanceDetailsHidden && $("managerPage").classList.contains("active");
+    if (!isFinanceDetailsHidden && $("managerPage").classList.contains("active")) {
       hasAnimatedFinanceEntry = true;
     }
 
@@ -1699,13 +1892,17 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
       hero.style.animationDelay = isInitialRender ? "0.1s" : "0s";
       hero.removeAttribute("tabindex"); hero.removeAttribute("role");
     } else {
-      $("eventName").textContent = events.length ? "No upcoming events" : "Add a countdown";
-      $("eventMeta").textContent = events.length ? "All dates passed." : "Tap here to begin.";
-      daysNumEl.textContent = "—"; daysLabEl.textContent = "DAYS LEFT"; daysNumEl.style.color = "var(--accent)";
-      daysNumEl.classList.remove("text-word"); daysLabEl.hidden = false;
+      // Compact empty event card when no upcoming event is available
+      $("eventName").textContent = events.length ? "No upcoming events" : "No events scheduled";
+      $("eventMeta").textContent = "Tap to add a countdown";
+      daysNumEl.textContent = "+";
+      daysNumEl.style.color = "var(--accent)";
+      daysNumEl.classList.remove("text-word");
+      daysLabEl.hidden = true;
       hero.className = `countdown empty-state ${isInitialRender ? 'animate-in' : ''}`;
       hero.style.animationDelay = isInitialRender ? "0.1s" : "0s";
-      hero.setAttribute("role", "button"); hero.setAttribute("tabindex", "0");
+      hero.setAttribute("role", "button");
+      hero.setAttribute("tabindex", "0");
     }
 
     const rest = upcoming.slice(1);
@@ -1789,8 +1986,23 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     }).join("") : `<div class="empty-note">No custom shortcuts.</div>`;
   }
 
-  function openManager() { $("homePage").classList.add("hidden"); $("managerPage").classList.add("active"); renderManage(); renderShortcutSettings(); window.scrollTo(0, 0);}
-  function closeManager() { $("managerPage").classList.remove("active"); $("homePage").classList.remove("hidden"); renderHome(); window.scrollTo(0, 0);}
+  function openManager() {
+    $("homePage").classList.add("hidden");
+    $("managerPage").classList.add("active");
+    renderManage();
+    renderShortcutSettings();
+    renderLoanSummary();
+    if (currentUser) {
+      revalidateAuthenticatedFinanceData(currentUser.id);
+    }
+    window.scrollTo(0, 0);
+  }
+  function closeManager() {
+    $("managerPage").classList.remove("active");
+    $("homePage").classList.remove("hidden");
+    renderHome();
+    window.scrollTo(0, 0);
+  }
 
   function openEventModal() { $("eventModal").classList.add("active"); }
   function closeEventModal() { $("eventModal").classList.remove("active"); resetEventForm(); }
@@ -1862,7 +2074,14 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
 
   $("openSettings").onclick = openManager; 
   $("backHome").onclick = closeManager;
-  $("countdown").onclick = () => { if ($("countdown").classList.contains("empty-state")) openEventModal(); };
+  $("countdown").onclick = () => { if ($("countdown").classList.contains("empty-state")) { resetEventForm(); openEventModal(); } };
+  $("countdown").onkeydown = (e) => {
+    if ((e.key === "Enter" || e.key === " ") && $("countdown").classList.contains("empty-state")) {
+      e.preventDefault();
+      resetEventForm();
+      openEventModal();
+    }
+  };
 
   function updateClock() {
     const now = new Date(), hr = now.getHours();
@@ -1870,8 +2089,8 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     renderHome();
   }
 
-  /* App Init */
-  load(); 
+  /* Instant Cache-First App Boot */
+  loadFromCache(); 
   updateFinanceEyeUI();
   $("eventDateInput").value = dateToday(); 
   updateShortcutPreview(); 
@@ -1891,6 +2110,7 @@ button:active, .shortcut:active, .event-tile:active, .countdown:active, .task-it
     updateClock();
   }, 60000);
   
+  // Background network sync & realtime subscription
   initAuthAndSync();
   
   setTimeout(() => { isInitialRender = false; }, 800);
